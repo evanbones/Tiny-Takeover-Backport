@@ -15,6 +15,8 @@ public class ModRenderHelper {
     //? if <1.21
     //public static final ThreadLocal<Boolean> IS_RENDERING_BABY_ARMOR = ThreadLocal.withInitial(() -> false);
     public static EntityModel<?> babyWoolModel;
+    private static EntityModel<?> babyZiglinClothingModel;
+    private static EntityModelSet clothingModelSet;
 
     private static HumanoidModel<?> babyZombieInnerModel;
     private static HumanoidModel<?> babyZombieOuterModel;
@@ -49,6 +51,15 @@ public class ModRenderHelper {
             return (A) (isInner ? babyPiglinInnerModel : babyPiglinOuterModel);
         }
         return originalModel;
+    }
+
+    public static EntityModel<?> getBabyZiglinClothingModel() {
+        EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+        if (modelSet != clothingModelSet || babyZiglinClothingModel == null) {
+            clothingModelSet = modelSet;
+            babyZiglinClothingModel = new BabyZombifiedPiglinClothingModel<>(modelSet.bakeLayer(ModModelLayers.ZOMBIFIED_PIGLIN_BABY_CLOTHING));
+        }
+        return babyZiglinClothingModel;
     }
 
     public static void adjustBabyArmorVisibility(HumanoidModel<?> model, EquipmentSlot slot) {

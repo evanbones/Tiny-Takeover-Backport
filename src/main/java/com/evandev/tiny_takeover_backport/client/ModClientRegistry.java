@@ -69,8 +69,9 @@ public class ModClientRegistry {
         register(ModModelLayers.ZOMBIE_BABY_OUTER_ARMOR, () -> BabyZombieModel.createArmorLayer(new CubeDeformation(-0.1F, 0.5F, 0.3F)));
         register(ModModelLayers.ZOMBIE_VILLAGER_BABY, BabyZombieVillagerModel::createBodyLayer);
         register(ModModelLayers.ZOMBIFIED_PIGLIN_BABY, BabyZombifiedPiglinModel::createBodyLayer);
-        register(ModModelLayers.PIGLIN_BABY_INNER_ARMOR, () -> BabyPiglinModel.createArmorLayer(new CubeDeformation(0.7F)));
-        register(ModModelLayers.PIGLIN_BABY_OUTER_ARMOR, () -> BabyPiglinModel.createArmorLayer(new CubeDeformation(0.7F)));
+        register(ModModelLayers.ZOMBIFIED_PIGLIN_BABY_CLOTHING, BabyZombifiedPiglinClothingModel::createClothingLayer);
+        register(ModModelLayers.PIGLIN_BABY_INNER_ARMOR, () -> BabyPiglinModel.createArmorLayer(new CubeDeformation(0.25F), new CubeDeformation(0.3F, -0.7F, 0.3F)));
+        register(ModModelLayers.PIGLIN_BABY_OUTER_ARMOR, () -> BabyPiglinModel.createArmorLayer(new CubeDeformation(0.4F), new CubeDeformation(0.3F, -0.7F, 0.3F)));
         register(ModModelLayers.SNIFFER_BABY, SniffletModel::createBodyLayer);
         register(ModModelLayers.RABBIT_ADULT, NewAdultRabbitModel::createBodyLayer);
     }

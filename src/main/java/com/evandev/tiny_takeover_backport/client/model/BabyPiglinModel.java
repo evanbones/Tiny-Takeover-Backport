@@ -52,13 +52,13 @@ public class BabyPiglinModel extends PiglinModel implements ModBabyArmorModel {
         model.leftLeg.z += 0.5F;
     }
 
-    public static LayerDefinition createArmorLayer(CubeDeformation g) {
+    public static LayerDefinition createArmorLayer(CubeDeformation g, CubeDeformation helmet) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
         PartDefinition head = root.addOrReplaceChild(
                 "head",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -7.0F, -4.5F, 9.0F, 8.0F, 8.0F, g),
+                CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -7.0F, -4.5F, 9.0F, 8.0F, 8.0F, helmet),
                 PartPose.offset(0.0F, 15.0F, 0.0F)
         );
 

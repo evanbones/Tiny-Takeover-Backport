@@ -42,6 +42,7 @@ public class ModModelLayers {
     public static final ModelLayerLocation ZOMBIE_BABY_OUTER_ARMOR = register("zombie_baby", "outer_armor");
     public static final ModelLayerLocation ZOMBIE_VILLAGER_BABY = register("zombie_villager_baby");
     public static final ModelLayerLocation ZOMBIFIED_PIGLIN_BABY = register("zombified_piglin_baby");
+    public static final ModelLayerLocation ZOMBIFIED_PIGLIN_BABY_CLOTHING = register("zombified_piglin_baby", "clothing");
     public static final ModelLayerLocation PIGLIN_BABY_INNER_ARMOR = register("piglin_baby", "inner_armor");
     public static final ModelLayerLocation PIGLIN_BABY_OUTER_ARMOR = register("piglin_baby", "outer_armor");
     public static final ModelLayerLocation SNIFFER_BABY = register("sniffer_baby");

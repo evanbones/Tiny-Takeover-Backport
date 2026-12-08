@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -68,6 +69,10 @@ public abstract class RenderLayerMixin {
     ) {
         if (entity instanceof Sheep && entity.isBaby() && ModConfig.get().isModelEnabled(entity)) {
             return ModRenderHelper.babyWoolModel != null ? ModRenderHelper.babyWoolModel : modelParent;
+        }
+        if (entity instanceof ZombifiedPiglin && entity.isBaby() && ModConfig.get().isModelEnabled(entity)
+                && textureLocation.getNamespace().equals("piglinproliferation") && textureLocation.getPath().contains("clothing")) {
+            return ModRenderHelper.getBabyZiglinClothingModel();
         }
         return model;
     }
