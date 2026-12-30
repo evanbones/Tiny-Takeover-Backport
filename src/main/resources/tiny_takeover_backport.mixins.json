@@ -4,19 +4,27 @@
   "package": "com.evandev.tiny_takeover_backport.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "AbstractHorseMixin",
     "AgeableMobMixin",
     "AnimalMixin",
     "AxolotlMixin",
+    "BeehiveBlockEntityMixin",
+    "BucketAgeLockMixin",
     "CamelMixin",
     "DolphinMixin",
     "EntityMixin",
     "GoatMixin",
+    "HorseFeedingMixin",
     "LivingEntityMixin",
     "MobMixin",
     "NoteBlockMixin",
+    "PandaMixin",
     "RabbitMixin",
     "RabbitMoveControlMixin",
-    "SquidMixin"
+    "SquidMixin",
+    "TadpoleAccessor",
+    "TadpoleMixin",
+    "TraderLlamaMixin"
   ],
   "client": [
     "client.CatCollarLayerMixin",

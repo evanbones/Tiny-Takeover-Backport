@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.animal.frog.Tadpole;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -36,6 +37,7 @@ public class JadeCompat implements IWailaPlugin {
         registration.registerEntityComponent(PausedGrowthProvider.INSTANCE, AgeableMob.class);
         registration.registerEntityComponent(PausedGrowthProvider.INSTANCE, Dolphin.class);
         registration.registerEntityComponent(PausedGrowthProvider.INSTANCE, Squid.class);
+        registration.registerEntityComponent(PausedGrowthProvider.INSTANCE, Tadpole.class);
     }
 
     public enum PausedGrowthProvider implements IEntityComponentProvider {
@@ -46,7 +48,7 @@ public class JadeCompat implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             Entity entity = accessor.getEntity();
-            if (!config.get(MOB_GROWTH) || !(entity instanceof LivingEntity living) || !living.isBaby()
+            if (!config.get(MOB_GROWTH) || !(entity instanceof LivingEntity living) || !(living.isBaby() || living instanceof Tadpole)
                     || !(entity instanceof AgeLockable lockable) || !lockable.tiny_takeover_backport$isAgeLocked()) {
                 return;
             }

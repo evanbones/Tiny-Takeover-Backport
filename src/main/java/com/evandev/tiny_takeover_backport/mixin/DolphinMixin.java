@@ -81,12 +81,7 @@ public abstract class DolphinMixin extends WaterAnimal implements ModifiableBaby
         Dolphin dolphin = (Dolphin) (Object) this;
         ItemStack itemstack = player.getItemInHand(hand);
 
-        if (itemstack.is(ItemTags.FISHES) && this.isBaby()) {
-            if (((AgeLockable) this).tiny_takeover_backport$isAgeLocked()) {
-                cir.setReturnValue(InteractionResult.PASS);
-                return;
-            }
-
+        if (itemstack.is(ItemTags.FISHES) && this.isBaby() && !((AgeLockable) this).tiny_takeover_backport$isAgeLocked()) {
             if (!dolphin.level().isClientSide()) {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
                 dolphin.level().broadcastEntityEvent(dolphin, (byte) 38);

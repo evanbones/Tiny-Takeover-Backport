@@ -7,7 +7,6 @@ import com.evandev.tiny_takeover_backport.Platform;
 import com.evandev.tiny_takeover_backport.client.model.*;
 //? if <1.21 {
 /*import com.evandev.tiny_takeover_backport.compat.VanillaBackportClientCompat;
-import com.evandev.tiny_takeover_backport.compat.VanillaBackportCompat;
 *///?}
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -25,7 +24,7 @@ public class ModClientRegistry {
         register(ModModelLayers.ARMADILLO_BABY, BabyArmadilloModel::createBodyLayer);
         //?} else {
         /*try {
-            if (Platform.isModLoaded("vanillabackport") && VanillaBackportCompat.hasArmadillos()) {
+            if (Platform.isModLoaded("vanillabackport")) {
                 VanillaBackportClientCompat.registerArmadilloLayer();
             }
         } catch (Throwable t) {

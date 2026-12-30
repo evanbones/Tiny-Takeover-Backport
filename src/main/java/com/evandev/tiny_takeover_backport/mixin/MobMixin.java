@@ -3,6 +3,9 @@ package com.evandev.tiny_takeover_backport.mixin;
 import com.evandev.tiny_takeover_backport.config.ModConfig;
 import com.evandev.tiny_takeover_backport.entity.*;
 import com.evandev.tiny_takeover_backport.registry.ModRegistry;
+import com.evandev.tiny_takeover_backport.registry.ModTags;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,8 +16,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.Panda;
 import net.minecraft.world.entity.animal.Squid;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -127,10 +131,11 @@ public abstract class MobMixin implements AgeLockable, SoundVariantHolder {
                 boolean locked = this.tiny_takeover_backport$isAgeLocked();
                 float yOffset = locked ? 0.2F : 0.0F;
                 double x = mob.getRandomX(1.0);
+                double y = mob.getY((2.0 * mob.getRandom().nextDouble() - 1.0) * 0.2) + mob.getBbHeight() + yOffset;
                 double z = mob.getRandomZ(1.0);
                 mob.level().addParticle(
                         locked ? ModRegistry.PAUSE_MOB_GROWTH : ModRegistry.RESET_MOB_GROWTH,
-                        x, mob.getY() + mob.getBbHeight() + yOffset, z,
+                        x, y, z,
                         0.0, 0.0, 0.0
                 );
             }
@@ -170,39 +175,58 @@ public abstract class MobMixin implements AgeLockable, SoundVariantHolder {
                     }
                 }
                 cir.setReturnValue(InteractionResult.SUCCESS);
-                return;
             }
         }
+    }
 
-        if ((mob instanceof AgeableMob || mob instanceof Dolphin || mob instanceof Squid) && mob instanceof AgeLockable lockable) {
-            if (mob instanceof Villager) return;
-
-            if (itemStack.is(ModRegistry.GOLDEN_DANDELION_ITEM) && mob.isBaby() && lockable.tiny_takeover_backport$getAgeLockParticleTimer() == 0) {
-                lockable.tiny_takeover_backport$setAgeLocked(!lockable.tiny_takeover_backport$isAgeLocked());
-                if (lockable.tiny_takeover_backport$isAgeLocked()) {
-                    mob.setPersistenceRequired();
-                }
-                //? if >=1.21 {
-                itemStack.consume(1, player);
-                //?} else {
-                /*if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-                *///?}
-                lockable.tiny_takeover_backport$setAgeLockParticleTimer(40);
-
-                mob.level().playSound(
-                        null,
-                        mob.blockPosition(),
-                        lockable.tiny_takeover_backport$isAgeLocked() ? ModRegistry.GOLDEN_DANDELION_USE : ModRegistry.GOLDEN_DANDELION_UNUSE,
-                        SoundSource.PLAYERS,
-                        1.0F,
-                        1.0F
-                );
-
-                cir.setReturnValue(InteractionResult.sidedSuccess(mob.level().isClientSide()));
-            }
+    @WrapOperation(method = "interact", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;mobInteract(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult tiny_takeover_backport$useGoldenDandelion(Mob mob, Player player, InteractionHand hand, Operation<InteractionResult> original) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (!this.tiny_takeover_backport$canUseGoldenDandelion(mob, itemStack)) {
+            return original.call(mob, player, hand);
         }
+
+        boolean locked = !this.tiny_takeover_backport$isAgeLocked();
+        this.tiny_takeover_backport$setAgeLocked(locked);
+        if (mob instanceof Tadpole) {
+            ((TadpoleAccessor) mob).tiny_takeover_backport$setAge(0);
+        } else if (mob instanceof ModifiableBaby baby) {
+            baby.tiny_takeover_backport$setBaby(true);
+        } else {
+            mob.setBaby(true);
+        }
+        this.tiny_takeover_backport$ageLockParticleTimer = 40;
+
+        //? if >=1.21 {
+        itemStack.consume(1, player);
+        //?} else {
+        /*if (!player.getAbilities().instabuild) {
+            itemStack.shrink(1);
+        }
+        *///?}
+        if (locked) {
+            mob.setPersistenceRequired();
+        }
+
+        mob.level().playSound(
+                null,
+                mob.blockPosition(),
+                locked ? ModRegistry.GOLDEN_DANDELION_USE : ModRegistry.GOLDEN_DANDELION_UNUSE,
+                SoundSource.PLAYERS,
+                1.0F,
+                1.0F
+        );
+
+        return InteractionResult.sidedSuccess(mob.level().isClientSide());
+    }
+
+    @Unique
+    private boolean tiny_takeover_backport$canUseGoldenDandelion(Mob mob, ItemStack itemStack) {
+        if (!itemStack.is(ModRegistry.GOLDEN_DANDELION_ITEM) || this.tiny_takeover_backport$ageLockParticleTimer != 0) return false;
+        if (mob.getType().is(ModTags.CANNOT_BE_AGE_LOCKED)) return false;
+        if (mob instanceof Tadpole) return true;
+        if (mob instanceof Panda panda && (panda.isScared() || panda.isOnBack())) return false;
+        return mob.isBaby() && (mob instanceof AgeableMob || mob instanceof Dolphin || mob instanceof Squid);
     }
 
     @Inject(method = "finalizeSpawn", at = @At("RETURN"))
