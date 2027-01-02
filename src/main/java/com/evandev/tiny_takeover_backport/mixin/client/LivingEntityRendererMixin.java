@@ -5,6 +5,7 @@ import com.evandev.tiny_takeover_backport.client.ModBabyTextureRegistry;
 import com.evandev.tiny_takeover_backport.client.ModRenderHelper;
 import com.evandev.tiny_takeover_backport.client.model.CutoutBabyModel;
 import com.evandev.tiny_takeover_backport.compat.MixedLitterCompat;
+import com.evandev.tiny_takeover_backport.compat.MoreMobVariantsCompat;
 import com.evandev.tiny_takeover_backport.config.ModConfig;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -14,6 +15,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -44,6 +46,12 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
     private EntityModel<T> tiny_takeover_backport$newAdultModel;
 
     @Unique
+    private ResourceLocation tiny_takeover_backport$lastTexture;
+
+    @Shadow
+    protected abstract RenderType getRenderType(T livingEntity, boolean bodyVisible, boolean translucent, boolean glowing);
+
+    @Unique
     private static float tiny_takeover_backport$getAdultOnlyScale(LivingEntityRenderer<?, ?> renderer, LivingEntity entity) {
         if (renderer instanceof PolarBearRenderer) return 1.2F;
         if (renderer instanceof CatRenderer) return 0.8F;
@@ -67,8 +75,15 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
     @SuppressWarnings("unchecked")
     @Unique
     private ResourceLocation tiny_takeover_backport$resolveTexture(T entity) {
-        LivingEntityRenderer<T, M> renderer = (LivingEntityRenderer<T, M>) (Object) this;
-        ResourceLocation texture = ModBabyTextureRegistry.getBabyTexture(entity, renderer.getTextureLocation(entity));
+        M originalModel = this.model;
+        this.tiny_takeover_backport$lastTexture = null;
+        this.getRenderType(entity, true, false, false);
+        this.model = originalModel;
+        ResourceLocation texture = this.tiny_takeover_backport$lastTexture;
+        if (texture == null) {
+            LivingEntityRenderer<T, M> renderer = (LivingEntityRenderer<T, M>) (Object) this;
+            texture = ModBabyTextureRegistry.getBabyTexture(entity, renderer.getTextureLocation(entity));
+        }
         return MixedLitterCompat.resolveTexture(entity, texture);
     }
 
@@ -126,7 +141,11 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
     @WrapOperation(method = "getRenderType", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation wrapTextureCall(LivingEntityRenderer<T, M> instance, Entity entity, Operation<ResourceLocation> original) {
         ResourceLocation originalTex = original.call(instance, entity);
-        return ModBabyTextureRegistry.getBabyTexture((LivingEntity) entity, originalTex);
+        if (((LivingEntity) entity).isBaby() && this.tiny_takeover_backport$babyModel == null) {
+            return originalTex;
+        }
+        this.tiny_takeover_backport$lastTexture = ModBabyTextureRegistry.getBabyTexture((LivingEntity) entity, originalTex);
+        return this.tiny_takeover_backport$lastTexture;
     }
 
     @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
@@ -185,6 +204,16 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             texture = ModBabyTextureRegistry.getVariantAdultTexture(texture);
         }
         return original.call(texture);
+    }
+
+    @SuppressWarnings("unchecked")
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/Entity;FFFFFF)V"))
+    private void skipAdultOnlyLayers(RenderLayer<T, M> layer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, Operation<Void> original) {
+        if (this.tiny_takeover_backport$usesBabyModel((T) entity) && MoreMobVariantsCompat.isAdultOnlyLayer(layer)) {
+            return;
+        }
+        original.call(layer, poseStack, buffer, packedLight, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
     }
 
     @ModifyConstant(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
